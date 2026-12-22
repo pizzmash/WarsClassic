@@ -222,12 +222,8 @@ try {
   await page.evaluate(() => openAnalysis(false));
   await check("Normal review", "standard", 1, 480, 720);
   await page.waitForFunction(() => snapshot().ready === 1);
-  await popup.waitForFunction(
-    () =>
-      document.getElementById("status").textContent === "旧配置で表示中です",
-    null,
-    { timeout: 6000 },
-  );
+  const toggle = popup.getByRole("switch", { name: "検討画面を旧UIにする" });
+  assert(await toggle.isChecked());
   await popup.locator("body").screenshot({ path: output + "/popup.png" });
   await page.bringToFront();
   await page.screenshot({ path: output + "/standard.png" });
@@ -248,10 +244,13 @@ try {
   await page.screenshot({ path: output + "/next.png" });
   await page.mouse.click(490, 515, { delay: 110 });
   await waitForSquare(true);
-  await popup.locator("#enabled").uncheck();
+  await toggle.uncheck();
   await check("Switch off", undefined, 2, 1280, 720);
   await page.screenshot({ path: output + "/wide.png" });
-  await popup.locator("#enabled").check();
+  await popup.reload();
+  await popup.locator("#enabled:enabled").waitFor();
+  assert(!(await toggle.isChecked()));
+  await toggle.press("Space");
   await check("Switch on", "standard", 1, 480, 720);
   await page.setViewportSize({ width: 450, height: 880 });
   await check("Resized", "standard", 1, 450, 675);

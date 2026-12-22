@@ -8,7 +8,7 @@
 2. 「パッケージ化されていない拡張機能を読み込む」で、このリポジトリの [extension](extension) フォルダーを選びます。配布 ZIP を使う場合は、展開して `manifest.json` が入っているフォルダーを選びます。
 3. 将棋ウォーズのゲーム画面を一度再読み込みして、通常の棋譜を検討画面で開きます。
 
-初期設定はオンです。拡張のアイコンをクリックし、「検討画面を旧配置にする」をオフにすると、開いている画面のまま本来の配置に戻ります。設定はこの Chrome プロファイルで保存されます。拡張自体をアンインストール・無効化した場合は、すでに開いているタブを再読み込みしてください。
+初期設定はオンです。拡張のアイコンをクリックし、「検討画面を旧UIにする」をオフにすると、開いている画面のまま本来の配置に戻ります。設定はこの Chrome プロファイルで保存されます。拡張自体をアンインストール・無効化した場合は、すでに開いているタブを再読み込みしてください。
 
 ## 表示の範囲
 
@@ -24,7 +24,7 @@
 
 ### 対応ビルドと保守
 
-手元の WASM `72823b8b10282aeb99fa1e4e2d2341100d2d1c65b7cac95e6924abbb6a429f8f` で確認しました。実行時は WASM のロードに介入せず、型名、フィールド配置、オブジェクトの生存と相互参照を照合します。判断できない場合は通常表示を維持します。ゲーム更新で動作しなくなった場合は、拡張のポップアップの状態を確認してください。
+手元の WASM `72823b8b10282aeb99fa1e4e2d2341100d2d1c65b7cac95e6924abbb6a429f8f` で確認しました。実行時は WASM のロードに介入せず、型名、フィールド配置、オブジェクトの生存と相互参照を照合します。判断できない場合は通常表示を維持します。
 
 - 検討専用の AnalysisLayout.Apply（WASM 関数 31041）は ScreenLayout.Current を読み、Tall=0、Standard=1、Wide=2 から選択します。対局用の ShogiLayout と設定の参照方法が異なります。標準の基準解像度は AnalysisLayout の静的初期化（関数 31076）で確認しました。
 - 線形メモリの型セル 6797592 とフィールドオフセット表 6684992 はビルド依存です。AnalysisLayout の静的 instance と OnApplied から AnalysisObjectOperation、BoardPlayback、AnalysisController をたどり、isMateMode が 0 のときだけ適用します。更新時は各参照、クラス名、オフセット、レイアウト選択を再確認してください。
@@ -34,7 +34,7 @@
 `extension/` が実行用ソースです。利用時のビルドや npm の導入は不要です。
 
 - `npm test` で Node.js 20 以降の単体テストを実行します。
-- `npm run package` で Python 3 を使い、`dist/WarsClassic-1.0.0.zip` を作成して全ファイルを照合します。
+- `npm run package` で Python 3 を使い、`dist/WarsClassic-1.0.1.zip` を作成して全ファイルを照合します。
 - ブラウザ試験とアイコンの再生成には、開発用の Playwright と Chromium が必要です。`npm ci`、`npx playwright install chromium` で準備できます。アイコンの再生成は `npm run icons` です。
 
 任意のオフライン統合試験には別途、対応ビルドの展開済み production.wasm、production.loader.js、production.framework.js、production.data を用意してください。末尾が .gz の場合も中身は展開済みである必要があります。

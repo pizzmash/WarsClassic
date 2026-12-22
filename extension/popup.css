@@ -1,70 +1,94 @@
+:root {
+  color-scheme: dark;
+  background: #1a1a1e;
+  color: #efeff1;
+  font: 14px/1.5 system-ui, "Yu Gothic UI", sans-serif;
+}
 body {
+  font: inherit;
   margin: 0;
-  width: 300px;
-  background: #f7f6f0;
-  color: #193e39;
-  font:
-    14px/1.5 system-ui,
-    sans-serif;
+  width: 288px;
 }
 header,
 label {
   display: flex;
   align-items: center;
-  font-weight: 700;
+  gap: 12px;
 }
 header {
-  gap: 10px;
-  padding: 16px;
-  font-size: 18px;
+  padding: 12px 16px;
+  background: #121214;
+  color: #fbfbfb;
+  font-size: 17px;
+  font-weight: 700;
 }
 main {
-  margin: 0 12px;
-  border: 1px solid #dcded6;
-  border-radius: 12px;
-  background: white;
+  padding: 8px;
 }
 label {
-  padding: 14px;
   justify-content: space-between;
+  padding: 12px 8px;
+  border-radius: 8px;
+  font-weight: 500;
   cursor: pointer;
+}
+label:hover {
+  background: #28282d;
+}
+label:active {
+  background: #2d2d33;
+}
+label:has(:disabled) {
+  background: transparent;
+  color: #96979e;
+  cursor: default;
 }
 input {
   appearance: none;
-  width: 38px;
-  height: 22px;
-  padding: 3px;
+  flex: none;
   margin: 0;
-  border-radius: 12px;
-  background: #78837f;
-  cursor: pointer;
+  padding: 3px;
+  width: 48px;
+  height: 24px;
+  border-radius: 16px;
+  background: #757681;
+  cursor: inherit;
+}
+input:checked {
+  background: #5865f2;
 }
 input::after {
   content: "";
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: white;
 }
-input:checked {
-  background: #186756;
-}
 input:checked::after {
-  transform: translateX(16px);
+  transform: translateX(24px);
 }
 input:focus-visible {
-  outline: 2px solid #186756;
+  outline: 2px solid #6aa8f4;
   outline-offset: 3px;
 }
-p {
-  border-top: 1px solid #ebede7;
-  margin: 0 14px;
-  padding: 11px 0;
-  font-size: 13px;
+input:disabled {
+  opacity: 0.5;
 }
-footer {
-  padding: 12px 16px 16px;
-  color: #53635f;
-  font-size: 12px;
+@media (prefers-reduced-motion: no-preference) {
+  input {
+    transition: background-color 150ms ease-out;
+  }
+  input::after {
+    transition: transform 150ms ease-out;
+  }
+}
+@media (forced-colors: active) {
+  input {
+    appearance: auto;
+    width: 24px;
+  }
+  input::after {
+    display: none;
+  }
 }

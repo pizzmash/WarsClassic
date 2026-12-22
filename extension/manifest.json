@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WarsClassic",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minimum_chrome_version": "120",
   "description": "将棋ウォーズの通常棋譜の検討画面だけを、旧UIに近い縦型レイアウトで表示します。",
   "permissions": ["storage"],

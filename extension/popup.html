@@ -7,16 +7,20 @@
   </head>
   <body>
     <header>
-      <img src="icons/48.png" width="32" height="32" alt="" />WarsClassic
+      <img
+        src="icons/32.png"
+        srcset="icons/48.png 1.5x, icons/128.png 4x"
+        width="32"
+        height="32"
+        alt=""
+      />WarsClassic
     </header>
     <main>
       <label>
-        検討画面を旧配置にする
+        検討画面を旧UIにする
         <input id="enabled" type="checkbox" role="switch" disabled />
       </label>
-      <p id="status" role="status">設定を読み込んでいます</p>
     </main>
-    <footer>対局中や詰めバトの表示は変わりません。</footer>
     <script src="popup.js"></script>
   </body>
 </html>
