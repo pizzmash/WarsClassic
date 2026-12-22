@@ -1,0 +1,29 @@
+/* AnalysisLayout.Standard uses a 640 × 960 reference canvas. Keep both
+   states selected so Unity's resize to Standard doesn't undo this rule. */
+:root[data-warsclassic-enabled]
+  #unity-container:has(
+    > #unity-canvas:is(
+        [data-warsclassic-state="analysis"],
+        [data-warsclassic-state="standard"]
+      )
+  ) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100dvw !important;
+  height: 100dvh !important;
+  transform: none !important;
+  background: #161514 !important;
+}
+
+:root[data-warsclassic-enabled]
+  #unity-canvas:is(
+    [data-warsclassic-state="analysis"],
+    [data-warsclassic-state="standard"]
+  ) {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  transform: none !important;
+  width: min(100dvw, 100dvh * 2 / 3) !important;
+  height: min(100dvh, 150dvw) !important;
+}
