@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 172" width="720" height="172" role="img" aria-labelledby="name">
+  <title id="name">左の ZIP をすべて展開し、右のフォルダーを Chrome で選びます</title>
+  <rect width="720" height="172" rx="14" fill="#f3f5fb"/>
+  <rect x="460" y="9" width="250" height="154" rx="11" fill="#fff" stroke="#5865f2" stroke-width="2"/>
+  <defs>
+    <g id="folder">
+      <path fill="#e9a733" d="M0 7Q0 0 7 0H33L43 9H77Q84 9 84 16V56H0Z"/>
+      <rect x="4" y="15" width="76" height="30" rx="3" fill="#fff6d9"/>
+      <rect y="20" width="84" height="44" rx="5" fill="#ffce58"/>
+    </g>
+  </defs>
+  <use href="#folder" x="93" y="23"/>
+  <path fill="#5f6574" d="M134 32h12v55h-12z"/>
+  <path stroke="#e6e7ee" stroke-width="6" stroke-dasharray="3 5" d="M137 33v54M143 37v50"/>
+  <rect x="133" y="51" width="14" height="19" rx="4" fill="#fff" stroke="#505666" stroke-width="2"/>
+  <use href="#folder" x="543" y="23"/>
+  <circle cx="626" cy="79" r="15" fill="#5865f2" stroke="#fff" stroke-width="3"/>
+  <path d="m619 79 5 5 9-10" stroke="#fff" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M269 88h180m-11-10 11 10-11 10" fill="none" stroke="#5865f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="system-ui,sans-serif" font-size="17" font-weight="600" fill="#222838" text-anchor="middle">
+    <text x="135" y="117">WarsClassic-1.0.1.zip</text>
+    <text x="585" y="117">WarsClassic-1.0.1</text>
+    <text x="360" y="69" font-size="16">すべて展開</text>
+    <text x="135" y="143" fill="#505870" font-size="15">ダウンロードした ZIP</text>
+    <text x="585" y="143" fill="#404bc4" font-size="15">このフォルダーを選択</text>
+  </g>
+</svg>
