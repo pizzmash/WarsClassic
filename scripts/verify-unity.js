@@ -9,25 +9,70 @@ import { join, resolve } from "node:path";
 
 const input = process.env.WT_INPUT_DIR;
 assert(input, "Set WT_INPUT_DIR to the local directory of Unity input files");
-const output = "analysis/runs";
+// Keep the fixture's Unity calls separate from the extension's read-only checks.
+const builds = {
+  "72823b8b10282aeb99fa1e4e2d2341100d2d1c65b7cac95e6924abbb6a429f8f": {
+    hashes: {
+      "production.framework.js":
+        "9280a74ff7976110d64468bfd8ded1c41c9b9a86f1884ad9204803a76ea53852",
+      "production.loader.js":
+        "20b1bfbedb26b8e64910bbb7408d2b0ff453541ff451f32c51be19185ef311c0",
+      "production.data":
+        "436da98b51fe06f648ba99805043da984752179dbe35262fdfab4f86741bd9c0",
+    },
+    abi: {
+      resolve: 662,
+      setInt: 44451,
+      loadScene: 45314,
+      mate: 6956296,
+      analysis: 6916228,
+      opening: 6933988,
+      layout: 6797592,
+      ready: 313,
+      applied: 260,
+    },
+  },
+  c6d8ec7ae70a17cfa901c0ca55d56cc6664ed9de8b41a44b5f96dc193ea6540d: {
+    hashes: {
+      "production.framework.js":
+        "f70780d8296eb1469aa20cb9537cd1a212edfdba086fa643ffb2db193ae48910",
+      "production.loader.js":
+        "33bc415a8292bde1ae77b919f9ea7d538fd04fb77ac75bc4bdc630bb3489cb7e",
+      "production.data":
+        "17ff75257658319223fc111af25c5d14f156ce2fccbe36b26664187685eef64d",
+    },
+    abi: {
+      resolve: 624,
+      setInt: 44626,
+      loadScene: 45489,
+      mate: 6960500,
+      analysis: 6920292,
+      opening: 6938092,
+      layout: 6801440,
+      ready: 317,
+      applied: 264,
+    },
+  },
+};
+function readInput(name) {
+  const file = join(input, name);
+  return readFileSync(existsSync(file) ? file : file + ".gz");
+}
+const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const wasm = readInput("production.wasm");
+const hash = digest(wasm);
+const build = builds[hash];
+assert(build, "Unsupported fixture WASM " + hash);
+const output = join("analysis/runs", hash.slice(0, 16));
 mkdirSync(output, { recursive: true });
 const base = "https://shogiwars.heroz.jp/static/webgl/";
-const files = new Map();
-for (const [name, hash] of Object.entries({
-  "production.loader.js":
-    "20b1bfbedb26b8e64910bbb7408d2b0ff453541ff451f32c51be19185ef311c0",
-  "production.data":
-    "436da98b51fe06f648ba99805043da984752179dbe35262fdfab4f86741bd9c0",
-  "production.framework.js":
-    "9280a74ff7976110d64468bfd8ded1c41c9b9a86f1884ad9204803a76ea53852",
-  "production.wasm":
-    "72823b8b10282aeb99fa1e4e2d2341100d2d1c65b7cac95e6924abbb6a429f8f",
-})) {
-  const file = join(input, name);
-  const bytes = readFileSync(existsSync(file) ? file : file + ".gz");
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), hash, name);
+const files = new Map([["/production.wasm", wasm]]);
+for (const [name, expected] of Object.entries(build.hashes)) {
+  const bytes = readInput(name);
+  assert.equal(digest(bytes), expected, name);
   files.set("/" + name, bytes);
 }
+console.log("Unity fixture", hash);
 // Stream large assets over loopback, outside the browser automation protocol.
 const server = createServer((request, response) => {
   const url = request.url;
@@ -53,7 +98,7 @@ const server = createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 server.unref();
 const local = "http://127.0.0.1:" + server.address().port;
-const extension = resolve("extension");
+const extension = resolve(process.env.WC_EXTENSION_DIR || "extension");
 const id = createHash("sha256")
   .update(extension)
   .digest("hex")
@@ -128,70 +173,78 @@ try {
 
   await page.bringToFront();
   await page.goto(base + "index.html");
-  await page.evaluate(async (local) => {
-    window.unityWebView = {
-      init() {},
-      destroy() {},
-      setMargins() {},
-      evaluateJS() {},
-      canGoBack() {
-        return false;
-      },
-      goBack() {},
-      loadURL() {},
-      setVisibility() {},
-    };
-    window.customAlert = () => {};
-    window.unityInstance = await createUnityInstance(
-      document.querySelector("canvas"),
-      {
-        dataUrl: local + "/production.data",
-        codeUrl: local + "/production.wasm",
-        frameworkUrl: local + "/production.framework.js",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "Offline",
-        productName: "Fixture",
-        productVersion: "1.0",
-        showBanner() {},
-      },
-    );
-    const e = unityInstance.Module.asm,
-      t = e.__indirect_function_table;
-    const u = (p) => new DataView(e.memory.buffer).getUint32(p, true);
-    // Test harness only: Unity's built-in scene names, plus a disposable PlayerPrefs flag.
-    window.openAnalysis = (mate) => {
-      if (mate) {
-        t.get(662)(6956296);
-        t.get(44451)(u(6956296), 1, 0);
-      }
-      t.get(662)(6916228);
-      t.get(45314)(u(6916228), 0);
-    };
-    window.snapshot = () => {
-      const a = u(6797592),
-        instance = a & 1 ? 0 : u(u(a + 92) + 16);
-      const canvas = document.querySelector("canvas");
-      const { x, y, width, height } = canvas.getBoundingClientRect();
-      return {
-        ready:
-          instance && new DataView(e.memory.buffer).getUint8(instance + 313),
-        state: canvas.dataset.warsclassicState,
-        applied: instance ? u(instance + 260) : null,
-        x,
-        y,
-        width,
-        height,
-        buffer: [canvas.width, canvas.height],
+  await page.evaluate(
+    async ({ local, abi }) => {
+      window.unityWebView = {
+        init() {},
+        destroy() {},
+        setMargins() {},
+        evaluateJS() {},
+        canGoBack() {
+          return false;
+        },
+        goBack() {},
+        loadURL() {},
+        setVisibility() {},
       };
-    };
-    await new Promise((r) => {
-      let frames = 0;
-      requestAnimationFrame(function tick() {
-        if (++frames > 165) r();
-        else requestAnimationFrame(tick);
+      window.customAlert = () => {};
+      window.unityInstance = await createUnityInstance(
+        document.querySelector("canvas"),
+        {
+          dataUrl: local + "/production.data",
+          codeUrl: local + "/production.wasm",
+          frameworkUrl: local + "/production.framework.js",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Offline",
+          productName: "Fixture",
+          productVersion: "1.0",
+          showBanner() {},
+        },
+      );
+      const e = unityInstance.Module.asm,
+        t = e.__indirect_function_table;
+      const u = (p) => new DataView(e.memory.buffer).getUint32(p, true);
+      // Test harness only: Unity's built-in scene names, plus a disposable PlayerPrefs flag.
+      const load = (cell) => {
+        t.get(abi.resolve)(cell);
+        t.get(abi.loadScene)(u(cell), 0);
+      };
+      window.openAnalysis = (mate) => {
+        if (mate) {
+          t.get(abi.resolve)(abi.mate);
+          t.get(abi.setInt)(u(abi.mate), 1, 0);
+        }
+        load(abi.analysis);
+      };
+      window.openHome = () => load(abi.opening);
+      window.snapshot = () => {
+        const a = u(abi.layout),
+          instance = a & 1 ? 0 : u(u(a + 92) + 16);
+        const canvas = document.querySelector("canvas");
+        const { x, y, width, height } = canvas.getBoundingClientRect();
+        return {
+          ready:
+            instance &&
+            new DataView(e.memory.buffer).getUint8(instance + abi.ready),
+          state: canvas.dataset.warsclassicState,
+          applied: instance ? u(instance + abi.applied) : null,
+          x,
+          y,
+          width,
+          height,
+          buffer: [canvas.width, canvas.height],
+        };
+      };
+      await new Promise((r) => {
+        let frames = 0;
+        requestAnimationFrame(function tick() {
+          if (++frames > 165) r();
+          else requestAnimationFrame(tick);
+        });
       });
-    });
-  }, local);
+    },
+    { local, abi: build.abi },
+  );
   async function check(label, state, applied, width, height) {
     try {
       await page.waitForFunction(
@@ -254,12 +307,7 @@ try {
   await check("Switch on", "standard", 1, 480, 720);
   await page.setViewportSize({ width: 450, height: 880 });
   await check("Resized", "standard", 1, 450, 675);
-  await page.evaluate(() => {
-    const e = unityInstance.Module.asm,
-      t = e.__indirect_function_table;
-    t.get(662)(6933988);
-    t.get(45314)(new DataView(e.memory.buffer).getUint32(6933988, true), 0);
-  });
+  await page.evaluate(() => openHome());
   await check("Return to Opening", "waiting", null, 450, 880);
   await page.evaluate(() => openAnalysis(true));
   await check("Mate review", "mate", 0, 450, 880);

@@ -5,21 +5,31 @@ import vm from "node:vm";
 
 const source = readFileSync("extension/classic.js", "utf8");
 
-function fixture() {
+function installFieldTable(set, build) {
+  const current = build === "dec24";
+  const offsetTable = current ? 6688736 : 6684992;
+  for (const [index, row, fields] of [
+    current
+      ? [3580, 12000, { 56: 12, 57: 16, 76: 264, 100: 416 }]
+      : [3573, 1000, { 54: 12, 55: 16, 74: 260, 83: 314 }],
+    [3363, 2000, { 23: 104 }],
+    [3371, 3000, { 0: 16, 5: 20 }],
+    current
+      ? [3355, 13000, { 3: 28, 8: 48, 29: 116 }]
+      : [3355, 4000, { 3: 28, 8: 48, 28: 112 }],
+  ]) {
+    set(offsetTable + index * 4, row);
+    for (const [field, offset] of Object.entries(fields))
+      set(row + 4 * field, offset);
+  }
+}
+
+function fixture(build = "dec22") {
   const memory = new WebAssembly.Memory({ initial: 106 });
   const data = new DataView(memory.buffer);
   const set = (addr, value) => data.setUint32(addr, value, true);
   const byte = (addr, value) => data.setUint8(addr, value);
-  for (const [index, row, fields] of [
-    [3573, 1000, { 54: 12, 55: 16, 74: 260, 83: 314 }],
-    [3363, 2000, { 23: 104 }],
-    [3371, 3000, { 0: 16, 5: 20 }],
-    [3355, 4000, { 3: 28, 8: 48, 28: 112 }],
-  ]) {
-    set(6684992 + index * 4, row);
-    for (const [field, offset] of Object.entries(fields))
-      set(row + 4 * field, offset);
-  }
+  installFieldTable(set, build);
   function object(ptr, name) {
     const klass = ptr + 400;
     set(ptr, klass);
@@ -33,7 +43,8 @@ function fixture() {
   object(6000, "AnalysisObjectOperation");
   object(7000, "BoardPlayback");
   object(8000, "AnalysisController");
-  set(6797592, 5400);
+  const current = build === "dec24";
+  set(current ? 6801440 : 6797592, 5400);
   set(5400 + 92, 9100);
   set(9100 + 16, 5000);
   set(9100 + 12, 9200);
@@ -44,8 +55,8 @@ function fixture() {
   set(9300 + 16, 8000);
   set(8000 + 28, 6000);
   set(8000 + 48, 7000);
-  byte(5000 + 314, 1);
-  set(5000 + 260, 2);
+  byte(5000 + (current ? 416 : 314), 1);
+  set(5000 + (current ? 264 : 260), 2);
 
   const canvas = { dataset: {} };
   const module = { canvas, asm: { memory } };
@@ -167,4 +178,28 @@ test("disabled extension drops the state and no longer reads Unity", () => {
   });
   assert.equal(state(), undefined);
   assert.equal(reads, 0);
+});
+
+test("Dec 24 reads the new screen fields even if old positions contain unrelated data", () => {
+  const { set, byte, state } = fixture("dec24");
+  set(5260, 9);
+  byte(8112, 1);
+  assert.equal(state(), "analysis");
+  set(5264, 1);
+  assert.equal(state(), "standard");
+  byte(8116, 1);
+  assert.equal(state(), "mate");
+  byte(5416, 0);
+  assert.equal(state(), "waiting");
+});
+
+test("unknown, mixed or ambiguous field tables stay inactive", () => {
+  const { set, state } = fixture("dec24");
+  set(13000 + 29 * 4, 112);
+  assert.equal(state(), "unsupported");
+  set(13000 + 29 * 4, 116);
+  set(6684992 + 3573 * 4, 0xfffffffc);
+  assert.equal(state(), "analysis");
+  installFieldTable(set, "dec22");
+  assert.equal(state(), "unsupported");
 });

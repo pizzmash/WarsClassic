@@ -18,8 +18,8 @@
   <path d="m619 79 5 5 9-10" stroke="#fff" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M269 88h180m-11-10 11 10-11 10" fill="none" stroke="#5865f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <g font-family="system-ui,sans-serif" font-size="17" font-weight="600" fill="#222838" text-anchor="middle">
-    <text x="135" y="117">WarsClassic-1.0.1.zip</text>
-    <text x="585" y="117">WarsClassic-1.0.1</text>
+    <text x="135" y="117">WarsClassic-1.0.2.zip</text>
+    <text x="585" y="117">WarsClassic-1.0.2</text>
     <text x="360" y="69" font-size="16">すべて展開</text>
     <text x="135" y="143" fill="#505870" font-size="15">ダウンロードした ZIP</text>
     <text x="585" y="143" fill="#404bc4" font-size="15">このフォルダーを選択</text>

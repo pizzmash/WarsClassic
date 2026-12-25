@@ -2,7 +2,7 @@
 
 パソコン版の将棋ウォーズで、**棋譜の検討画面を以前のような縦型の配置に戻す**、非公式の Chrome 拡張機能です。盤の下に手送りボタンが並びます。
 
-**[最新版のダウンロードページを開く](https://github.com/pizzmash/WarsClassic/releases/latest)**　・　[入れ方](#install)　・　[うまくいかないとき](#help)
+**[最新版のダウンロードページを開く](https://github.com/pizzmash/WarsClassic/releases/latest)**　・　[入れ方](#install)　・　[更新方法](#update)　・　[うまくいかないとき](#help)
 
 | 導入前 | 導入後 |
 | :---: | :---: |
@@ -18,9 +18,9 @@
 
 ### 1. ZIP ファイルをダウンロードする
 
-[**ダウンロードページ**](https://github.com/pizzmash/WarsClassic/releases/latest)を開き、ページ下部の **Assets** にある **WarsClassic-1.0.1.zip** をクリックします。GitHub への登録やログインは不要です。
+[**ダウンロードページ**](https://github.com/pizzmash/WarsClassic/releases/latest)を開き、ページ下部の **Assets** にある **WarsClassic-1.0.2.zip** をクリックします。GitHub への登録やログインは不要です。
 
-<img src="docs/images/download.png" width="410" alt="リリースの Assets 欄。赤枠の WarsClassic-1.0.1.zip をクリックします">
+<img src="docs/images/download.png" width="410" alt="リリースの Assets 欄。赤枠の WarsClassic-1.0.2.zip をクリックします">
 
 - 名前の数字はバージョンによって変わります。
 
@@ -32,8 +32,8 @@
 ZIP はいくつかのファイルをひとまとめにしたものです。中身を取り出して、Chrome が使えるフォルダーにします。
 
 1. エクスプローラーで **ダウンロード** を開きます。保存場所が分からないときは、Chrome で **Ctrl ＋ J** を押し、ダウンロードしたファイルの横のフォルダーのマークをクリックします。
-2. **WarsClassic-1.0.1.zip** を右クリックし、**「すべて展開」** → **「展開」** の順に押します。
-3. できた **WarsClassic-1.0.1** フォルダーを **ドキュメント** など、今後も残しておける場所に移します。
+2. **WarsClassic-1.0.2.zip** を右クリックし、**「すべて展開」** → **「展開」** の順に押します。
+3. できた **WarsClassic-1.0.2** フォルダーを **ドキュメント** など、今後も残しておける場所に移します。
 
 ![左の ZIP をすべて展開して、右のチャックの付いていないフォルダーを選びます](docs/images/extract.svg)
 
@@ -55,9 +55,9 @@ chrome://extensions/
 
 ![拡張機能の画面。①右上のデベロッパー モード、②左上の読み込みボタン](docs/images/load.png)
 
-フォルダーを選ぶ画面が出たら、手順 2 で移した **WarsClassic-1.0.1** フォルダーを選び、**「フォルダーの選択」** をクリックします。
+フォルダーを選ぶ画面が出たら、手順 2 で移した **WarsClassic-1.0.2** フォルダーを選び、**「フォルダーの選択」** をクリックします。
 
-**選ぶのはどれ？**　チャックの付いた ZIP や、中にある `icons` フォルダーではなく、展開した **WarsClassic-1.0.1** フォルダーです。選択画面で中のファイルが見えなくても問題ありません。
+**選ぶのはどれ？**　チャックの付いた ZIP や、中にある `icons` フォルダーではなく、展開した **WarsClassic-1.0.2** フォルダーです。選択画面で中のファイルが見えなくても問題ありません。
 
 ### 4. 読み込みができたか確認する
 
@@ -72,6 +72,19 @@ chrome://extensions/
 Chrome 右上のパズルのピースのマーク → **WarsClassic** をクリックし、**「検討画面を旧UIにする」** をオフにします。もう一度オンにすれば縦型に戻ります。
 
 ![WarsClassic のスイッチ。画像はオンの状態](docs/images/popup.png)
+
+<a id="update"></a>
+
+## すでに使っている方の更新方法
+
+**v1.0.2 で12月24日版のゲームに対応しました。** ZIP から導入した拡張は自動更新されません。
+
+1. [最新版の ZIP](https://github.com/pizzmash/WarsClassic/releases/latest) をダウンロードし、展開します。
+2. 展開した中身をすべてコピーし、**以前 Chrome に読み込んだフォルダーの中**に上書きします。フォルダーごと入れ子にせず、同じ名前のファイルを置き換えます。
+3. Chrome のアドレス欄で `chrome://extensions/` を開き、WarsClassic の右下にある丸い矢印（再読み込み）を押します。
+4. 開いている将棋ウォーズのタブも、対局が終わってから再読み込みします。
+
+以前のフォルダーが見つからない場合は、拡張機能一覧で古い WarsClassic を削除してから、[入れ方](#install) に沿って入れ直せます。スイッチは初期設定のオンに戻ります。
 
 <a id="help"></a>
 
@@ -94,10 +107,9 @@ Chrome の拡張機能一覧と、WarsClassic のスイッチが両方オンか�
 </details>
 
 <details>
-<summary><strong>更新・削除したい</strong></summary>
+<summary><strong>削除したい</strong></summary>
 
-- **更新**　新しい ZIP を別のフォルダーに展開します。`chrome://extensions/` で古い WarsClassic の「削除」を押してから、手順 3 で新しいフォルダーを読み込みます。設定は初期状態のオンに戻ります。
-- **削除**　同じ画面で WarsClassic の「削除」を押し、将棋ウォーズを再読み込みします。その後は展開したフォルダーも削除できます。
+`chrome://extensions/` で WarsClassic の「削除」を押し、将棋ウォーズを再読み込みします。その後は展開したフォルダーも削除できます。
 
 </details>
 
